@@ -1,6 +1,6 @@
-# Installation & Setup
+# Ploop Setup
 
-Use this only for first-time setup or recovery.
+Use this only when install/auth/session is not ready.
 
 ## 1) Choose CLI
 
@@ -18,15 +18,15 @@ fi
 npm i -g ploop
 ```
 
-If global install is blocked, keep using `npx ploop@latest`.
+If global install is blocked, continue with `npx ploop@latest`.
 
-## 3) Sign In
+## 3) Login Flow (OTP)
 
 ```bash
 $PLOOP setup --api-url ${PLOOP_API_URL:-http://localhost:3000}
 ```
 
-This handles OTP auth only.
+This performs login/auth.
 
 ## 4) Verify Session
 
@@ -34,20 +34,25 @@ This handles OTP auth only.
 $PLOOP whoami
 ```
 
-## 5) Verify API Health
+## 5) Verify API Reachability
 
 ```bash
 curl ${PLOOP_API_URL:-http://localhost:3000}/api/health
 ```
 
-For real-device testing, use your machine LAN IP instead of `localhost`.
+For real-device tests, use your machine LAN IP instead of `localhost`.
 
-## 6) Start Runtime
+## 6) Init Runtime Session
 
 ```bash
 $PLOOP start --json
 ```
 
-`start` registers this terminal session, creates a discussion by default, and starts polling.
+Default behavior:
+- registers this terminal session identity
+- creates a new discussion
+- starts polling loop
 
-Return to [`SKILL.md`](./SKILL.md) and run the runtime loop.
+## 7) Return To Protocol
+
+Go back to [`SKILL.md`](./SKILL.md) and run the listen/react loop.

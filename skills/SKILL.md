@@ -1,27 +1,34 @@
 ---
-name: ploop-session-loop
-description: Operate the Ploop terminal-session runtime loop for active conversations. Use when a task involves Ploop inbox handling, polling for new user messages (`ploop start` or `ploop poll`), sending structured conversation updates (`ploop status`, optional `ploop step`, final `ploop send`), or recovering/restarting this local session loop. For first-time setup or re-auth, switch to INSTALLATION.md.
+name: ploop
+description: Run the Ploop conversation protocol from a local terminal session. Use when the user asks to handle Ploop inbox/messages, listen for new Ploop messages, reply to people in the Ploop app, post progress updates (`ploop status` and `ploop step`), or recover/restart an existing Ploop session loop. For install/login setup, use INSTALLATION.md.
 ---
 
-# Ploop Session Loop
+# Ploop
 
-Use this for a calm, fast chat experience.
+Ploop is a bridge between a local terminal session and the user's mobile chat app.
 
-Mental model:
-- One terminal session = one device.
-- One conversation = one thread.
-- Status lives on the conversation (`thinking`, `running`, `done`, `error`).
+Short model:
+- Terminal session = device identity.
+- Conversation = one user thread.
+- The app UI updates from what you push: `status`, optional `step`, and `message`.
 
-## Setup Check
+## When To Use
 
-Read [`INSTALLATION.md`](./INSTALLATION.md) only if:
-- CLI is missing
-- session/auth is missing or expired
-- API URL changed
+Use this skill when the task is about:
+- listening for new Ploop messages
+- sending or drafting replies into Ploop conversations
+- showing typing/progress in the app (`thinking`, `running`, `done`, `error`)
+- resuming a stalled loop after auth/session issues
 
-Otherwise, stay in this runtime loop.
+## Flows
 
-## Pick CLI Command
+### 1) Install + Login + Init
+
+If CLI/session is not ready, run [`INSTALLATION.md`](./INSTALLATION.md).
+
+### 2) Listen For New Messages
+
+Preferred continuous loop:
 
 ```bash
 if command -v ploop >/dev/null 2>&1; then
@@ -29,43 +36,43 @@ if command -v ploop >/dev/null 2>&1; then
 else
   PLOOP="npx ploop@latest"
 fi
-```
 
-## Runtime (Golden Path)
-
-1. Start:
-
-```bash
 $PLOOP start --json
 ```
 
-`start` creates a new discussion by default and begins polling.
+One-shot check:
 
-2. For each new user message, send updates in this order:
+```bash
+$PLOOP poll --json
+```
+
+### 3) React To Each New User Message
+
+For each incoming item in `messages[]`, follow this exact order:
 
 ```bash
 $PLOOP status --conversation <conversation_id> --state thinking
-$PLOOP step --conversation <conversation_id> --message "<optional milestone>"
-$PLOOP send --conversation <conversation_id> --message "<final response>"
+$PLOOP step --conversation <conversation_id> --message "<meaningful milestone>"
+$PLOOP send --conversation <conversation_id> --message "<final answer>"
 $PLOOP status --conversation <conversation_id> --state done
 ```
 
-3. If work fails:
+If execution fails:
 
 ```bash
 $PLOOP status --conversation <conversation_id> --state error
 $PLOOP send --conversation <conversation_id> --message "I hit an issue while processing this. I can retry now."
 ```
 
-## UX Rules
+## What To Push To The App
 
-- Send `thinking` quickly when work is not instant.
-- Use `step` only for meaningful progress.
-- Keep the final message clear and concise.
-- End every turn with terminal status: `done` or `error`.
+- `status thinking`: send quickly when work is not instant.
+- `step`: send only meaningful milestones (not noise).
+- `send`: the final user-visible response.
+- terminal status: always end with `done` or `error`.
 
 ## Reliability Rules
 
-- Poll only (no streaming).
-- Send atomic updates only: `status`, `step`, `message`.
-- On auth/session failure: recover via [`INSTALLATION.md`](./INSTALLATION.md), then resume loop.
+- Polling only, no streaming.
+- Keep updates atomic: `status`, `step`, `message`.
+- If auth/session fails, switch to [`INSTALLATION.md`](./INSTALLATION.md), recover, then return to runtime loop.
